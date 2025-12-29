@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌸 Cute 2026 Daily Planner 🌸</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffe4ec, #e0f7ff);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    h1, h2, h3 {
+      text-align: center;
+    }
+    .hidden { display: none; }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 900px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .months, .days {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+    }
+    .month, .day {
+      background: #fdf1f6;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .month:hover, .day:hover {
+      transform: scale(1.05);
+      background: #ffe0eb;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      padding: 10px;
+      font-size: 14px;
+    }
+    button {
+      background: #ff7aa2;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    button:hover { background: #ff5f90; }
+    .gallery img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 15px;
+      margin: 5px;
+    }
+    .gallery { display: flex; flex-wrap: wrap; justify-content: center; }
+    .back { text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>🌸 My Cute 2026 Planner 🌸</h1>
+
+<!-- MONTH VIEW -->
+<div class="card" id="monthView">
+  <h2>📅 Choose a Month</h2>
+  <div class="months" id="months"></div>
+</div>
+
+<!-- DAY VIEW -->
+<div class="card hidden" id="dayView">
+  <h2 id="monthTitle"></h2>
+  <div class="days" id="days"></div>
+  <div class="back"><button onclick="goBackToMonths()">⬅ Back to Months</button></div>
+</div>
+
+<!-- DAILY PAGE -->
+<div class="card hidden" id="dailyView">
+  <h2 id="dayTitle"></h2>
+  <h3>📝 To-Do / Notes</h3>
+  <textarea id="notes"></textarea><br><br>
+  <button onclick="saveNotes()">Save Notes</button>
+
+  <h3>📸 Memories</h3>
+  <input type="file" accept="image/*" onchange="addImage(event)"><br><br>
+  <div class="gallery" id="gallery"></div>
+
+  <div class="back"><button onclick="goBackToDays()">⬅ Back to Days</button></div>
+</div>
+
+<script>
+  const months = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+  ];
+
+  const monthView = document.getElementById('monthView');
+  const dayView = document.getElementById('dayView');
+  const dailyView = document.getElementById('dailyView');
+  const monthsDiv = document.getElementById('months');
+  const daysDiv = document.getElementById('days');
+  const notesArea = document.getElementById('notes');
+  const gallery = document.getElementById('gallery');
+
+  let selectedMonth, selectedDay;
+
+  // Create month buttons
+  months.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'month';
+    div.innerText = m + ' 2026';
+    div.onclick = () => openMonth(i);
+    monthsDiv.appendChild(div);
+  });
+
+  function openMonth(monthIndex) {
+    selectedMonth = monthIndex;
+    monthView.classList.add('hidden');
+    dayView.classList.remove('hidden');
+    document.getElementById('monthTitle').innerText = months[monthIndex] + ' 2026';
+    daysDiv.innerHTML = '';
+
+    const daysInMonth = new Date(2026, monthIndex + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(2026, monthIndex, d);
+      const div = document.createElement('div');
+      div.className = 'day';
+      div.innerHTML = `<strong>${d}</strong><br>${date.toLocaleDateString('en-US', { weekday: 'short' })}`;
+      div.onclick = () => openDay(d, date);
+      daysDiv.appendChild(div);
+    }
+  }
+
+  function openDay(day, dateObj) {
+    selectedDay = day;
+    dayView.classList.add('hidden');
+    dailyView.classList.remove('hidden');
+
+    const key = `2026-${selectedMonth}-${selectedDay}`;
+    document.getElementById('dayTitle').innerText = dateObj.toDateString();
+
+    notesArea.value = localStorage.getItem(key + '-notes') || '';
+    gallery.innerHTML = localStorage.getItem(key + '-images') || '';
+  }
+
+  function saveNotes() {
+    const key = `2026-${selectedMonth}-${selectedDay}`;
+    localStorage.setItem(key + '-notes', notesArea.value);
+    localStorage.setItem(key + '-images', gallery.innerHTML);
+    alert('Saved 💖');
+  }
+
+  function addImage(event) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      gallery.appendChild(img);
+    };
+    reader.readAsDataURL(event.target.files[0]);
+  }
+
+  function goBackToMonths() {
+    dayView.classList.add('hidden');
+    monthView.classList.remove('hidden');
+  }
+
+  function goBackToDays() {
+    dailyView.classList.add('hidden');
+    dayView.classList.remove('hidden');
+  }
+</script>
+
+</body>
+</html>
